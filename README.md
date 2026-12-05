@@ -37,3 +37,6 @@ O objetivo é centralizar as informações em um único sistema, tornando a admi
 
 **Nome:** Paulo Cézar 
 **Matrícula:** 01902855
+
+**Nome:** Kauê sena dos santos
+**Matrícula:** 01926638
