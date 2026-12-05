@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlugaFácil - Administração de Imóveis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <h1>Aluga<span>Fácil</span></h1>
+        <p>Administração de imóveis</p>
+    </div>
+    <nav>
+        <a href="#inicio">Início</a>
+        <a href="#imoveis">Imóveis</a>
+        <a href="#inquilinos">Inquilinos</a>
+        <a href="#contratos">Contratos</a>
+        <a href="#pagamentos">Pagamentos</a>
+        <a href="#manutencoes">Manutenções</a>
+        <a href="#documentos">Documentos</a>
+    </nav>
+</header>
+
+<main>
+
+<section id="inicio" class="boas-vindas">
+    <h2>Bem-vindo ao AlugaFácil!</h2>
+    <p>Organize seus imóveis, inquilinos e aluguéis em um só lugar.</p>
+</section>
+
+<section class="resumo">
+    <div class="card">
+        <h3>{{ imoveis|length }}</h3>
+        <p>Imóveis cadastrados</p>
+    </div>
+
+    <div class="card">
+        <h3>{{ inquilinos|length }}</h3>
+        <p>Inquilinos cadastrados</p>
+    </div>
+
+    <div class="card">
+        <h3>{{ contratos|length }}</h3>
+        <p>Contratos cadastrados</p>
+    </div>
+
+    <div class="card">
+        <h3>{{ pagamentos|length }}</h3>
+        <p>Pagamentos registrados</p>
+    </div>
+</section>
+
+<section class="secao avisos">
+    <h2>Central de avisos</h2>
+
+    {% if avisos %}
+        {% for aviso in avisos %}
+            <div class="aviso">
+                <span>!</span>
+                {{ aviso }}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Nenhum vencimento próximo no momento.</p>
+    {% endif %}
+</section>
+
+
+<!-- IMÓVEIS -->
+<section id="imoveis" class="secao">
+    <h2>Cadastro de imóveis</h2>
+
+    <form action="/imovel" method="POST">
+        <input type="text" name="nome" placeholder="Nome do imóvel" required>
+        <input type="text" name="endereco" placeholder="Endereço" required>
+        <input type="number" step="0.01" name="valor" placeholder="Valor do aluguel" required>
+
+        <select name="status">
+            <option value="Disponível">Disponível</option>
+            <option value="Alugado">Alugado</option>
+        </select>
+
+        <button type="submit">Cadastrar imóvel</button>
+    </form>
+
+    <h3>Imóveis cadastrados</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Nome</th>
+                <th>Endereço</th>
+                <th>Aluguel</th>
+                <th>Status</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for imovel in imoveis %}
+            <tr>
+                <td>{{ imovel.nome }}</td>
+                <td>{{ imovel.endereco }}</td>
+                <td>R$ {{ "%.2f"|format(imovel.valor) }}</td>
+                <td>{{ imovel.status }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/imoveis/{{ imovel.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+
+<!-- INQUILINOS -->
+<section id="inquilinos" class="secao">
+    <h2>Cadastro de inquilinos</h2>
+
+    <form action="/inquilino" method="POST">
+        <input type="text" name="nome" placeholder="Nome completo" required>
+        <input type="text" name="telefone" placeholder="Telefone" required>
+        <input type="email" name="email" placeholder="E-mail">
+
+        <button type="submit">Cadastrar inquilino</button>
+    </form>
+
+    <h3>Inquilinos cadastrados</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>E-mail</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for inquilino in inquilinos %}
+            <tr>
+                <td>{{ inquilino.nome }}</td>
+                <td>{{ inquilino.telefone }}</td>
+                <td>{{ inquilino.email }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/inquilinos/{{ inquilino.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+
+<!-- CONTRATOS -->
+<section id="contratos" class="secao">
+    <h2>Cadastro de contratos</h2>
+
+    <form action="/contrato" method="POST">
+        <input type="text" name="imovel" placeholder="Nome do imóvel" required>
+        <input type="text" name="inquilino" placeholder="Nome do inquilino" required>
+
+        <label>Data de início</label>
+        <input type="date" name="inicio" required>
+
+        <label>Data de término</label>
+        <input type="date" name="fim" required>
+
+        <input type="number" step="0.01" name="valor" placeholder="Valor do contrato" required>
+
+        <button type="submit">Cadastrar contrato</button>
+    </form>
+
+    <h3>Contratos cadastrados</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Imóvel</th>
+                <th>Inquilino</th>
+                <th>Início</th>
+                <th>Término</th>
+                <th>Valor</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for contrato in contratos %}
+            <tr>
+                <td>{{ contrato.imovel }}</td>
+                <td>{{ contrato.inquilino }}</td>
+                <td>{{ contrato.inicio }}</td>
+                <td>{{ contrato.fim }}</td>
+                <td>R$ {{ "%.2f"|format(contrato.valor) }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/contratos/{{ contrato.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+
+<!-- PAGAMENTOS -->
+<section id="pagamentos" class="secao">
+    <h2>Controle de pagamentos</h2>
+
+    <form action="/pagamento" method="POST">
+        <input type="text" name="inquilino" placeholder="Nome do inquilino" required>
+        <input type="number" step="0.01" name="valor" placeholder="Valor do aluguel" required>
+
+        <label>Data de vencimento</label>
+        <input type="date" name="vencimento" required>
+
+        <select name="status">
+            <option value="Pendente">Pendente</option>
+            <option value="Pago">Pago</option>
+        </select>
+
+        <button type="submit">Registrar pagamento</button>
+    </form>
+
+    <h3>Pagamentos registrados</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Inquilino</th>
+                <th>Valor</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for pagamento in pagamentos %}
+            <tr>
+                <td>{{ pagamento.inquilino }}</td>
+                <td>R$ {{ "%.2f"|format(pagamento.valor) }}</td>
+                <td>{{ pagamento.vencimento }}</td>
+                <td>{{ pagamento.status }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/pagamentos/{{ pagamento.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+
+<!-- MANUTENÇÕES -->
+<section id="manutencoes" class="secao">
+    <h2>Registro de manutenções</h2>
+
+    <form action="/manutencao" method="POST">
+        <input type="text" name="imovel" placeholder="Nome do imóvel" required>
+        <input type="text" name="descricao" placeholder="Descrição do problema" required>
+
+        <label>Data da manutenção</label>
+        <input type="date" name="data" required>
+
+        <select name="status">
+            <option value="Pendente">Pendente</option>
+            <option value="Em andamento">Em andamento</option>
+            <option value="Concluída">Concluída</option>
+        </select>
+
+        <button type="submit">Registrar manutenção</button>
+    </form>
+
+    <h3>Manutenções registradas</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Imóvel</th>
+                <th>Descrição</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for manutencao in manutencoes %}
+            <tr>
+                <td>{{ manutencao.imovel }}</td>
+                <td>{{ manutencao.descricao }}</td>
+                <td>{{ manutencao.data }}</td>
+                <td>{{ manutencao.status }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/manutencoes/{{ manutencao.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+
+<!-- DOCUMENTOS -->
+<section id="documentos" class="secao">
+    <h2>Controle de documentos</h2>
+
+    <form action="/documento" method="POST">
+        <input type="text" name="nome" placeholder="Nome do imóvel ou responsável" required>
+
+        <select name="tipo">
+            <option value="Seguro">Seguro</option>
+            <option value="Documento">Documento</option>
+            <option value="Outro">Outro</option>
+        </select>
+
+        <label>Data de vencimento</label>
+        <input type="date" name="vencimento" required>
+
+        <button type="submit">Cadastrar documento</button>
+    </form>
+
+    <h3>Documentos cadastrados</h3>
+
+    <div class="tabela">
+        <table>
+            <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Vencimento</th>
+                <th>Ação</th>
+            </tr>
+
+            {% for documento in documentos %}
+            <tr>
+                <td>{{ documento.nome }}</td>
+                <td>{{ documento.tipo }}</td>
+                <td>{{ documento.vencimento }}</td>
+                <td>
+                    <a class="excluir" href="/excluir/documentos/{{ documento.id }}">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>AlugaFácil - Sistema de Administração de Imóveis</p>
+    <p>Projeto acadêmico de Desenvolvimento Web</p>
+</footer>
+
+</body>
+</html>
